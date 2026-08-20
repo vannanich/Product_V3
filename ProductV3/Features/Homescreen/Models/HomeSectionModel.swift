@@ -56,9 +56,7 @@ class HomeItem: Decodable {
     var description: String?
     var price: Double?
     var unit: String?
-
     enum CodingKeys: String, CodingKey {
-
         case id
         case title
         case image
@@ -66,4 +64,5 @@ class HomeItem: Decodable {
         case price
         case unit
     }
+
 }

@@ -4,87 +4,73 @@
 //
 //  Created by Design on 18/8/26.
 //
+
+
 import UIKit
 
-class HomeViewController: UIViewController {
+class HomescreenView: UIView {
 
-    private let tableView = UITableView()
-    private let viewModel = HomeViewModel()
+    let tableView = UITableView()
 
-    override func viewDidLoad() {
-        super.viewDidLoad()
-
-        print("HomeViewController loaded")
-
-        view.backgroundColor = .white
+    override init(frame: CGRect) {
+        super.init(frame: frame)
 
         setupTableView()
+        registerCells()
+    }
 
-        Task {
-            await loadHomePage()
-        }
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
     }
 
     private func setupTableView() {
+
+        backgroundColor = .white
+
         tableView.translatesAutoresizingMaskIntoConstraints = false
-        tableView.dataSource = self
-        view.addSubview(tableView)
-        tableView.register(
-            UITableViewCell.self,
-            forCellReuseIdentifier: "sectionCell"
-        )
+        tableView.backgroundColor = .white
+        tableView.separatorStyle = .none
+
+        addSubview(tableView)
+
         NSLayoutConstraint.activate([
-            tableView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
-            tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+            tableView.topAnchor.constraint(equalTo: topAnchor),
+            tableView.leadingAnchor.constraint(equalTo: leadingAnchor),
+            tableView.trailingAnchor.constraint(equalTo: trailingAnchor),
+            tableView.bottomAnchor.constraint(equalTo: bottomAnchor)
         ])
     }
 
-    private func loadHomePage() async {
+    private func registerCells() {
 
-        print("Starting Home API...")
-
-        do {
-            try await viewModel.fetchHomePage()
-
-            print("API SUCCESS")
-            print("Total sections:", viewModel.sections.count)
-
-            await MainActor.run {
-                self.tableView.reloadData()
-            }
-
-        } catch {
-            print("HOME API ERROR:")
-            print(error)
-        }
-    }
-}
-
-extension HomeViewController: UITableViewDataSource {
-
-    func tableView(
-        _ tableView: UITableView,
-        numberOfRowsInSection section: Int
-    ) -> Int {
-        return viewModel.sections.count
-    }
-
-    func tableView(
-        _ tableView: UITableView,
-        cellForRowAt indexPath: IndexPath
-    ) -> UITableViewCell {
-
-        let cell = tableView.dequeueReusableCell(
-            withIdentifier: "sectionCell",
-            for: indexPath
+        tableView.register(
+            SliderSectionCell.self,
+            forCellReuseIdentifier: SliderSectionCell.reuseID
         )
-        let section = viewModel.sections[indexPath.row]
 
-        cell.textLabel?.text =
-            "Section \(indexPath.row + 1) - \(section.sectionType)"
+        tableView.register(
+            DealSectionCell.self,
+            forCellReuseIdentifier: DealSectionCell.reuseID
+        )
 
-        return cell
+        tableView.register(
+            FreshVeggiesSectionCell.self,
+            forCellReuseIdentifier: FreshVeggiesSectionCell.reuseID
+        )
+
+        tableView.register(
+            ShopByCategorySectionCell.self,
+            forCellReuseIdentifier: ShopByCategorySectionCell.reuseID
+        )
+
+        tableView.register(
+            PartnerSectionCell.self,
+            forCellReuseIdentifier: PartnerSectionCell.reuseID
+        )
+
+        tableView.register(
+            SpecialSelectionsSectionCell.self,
+            forCellReuseIdentifier: SpecialSelectionsSectionCell.reuseID
+        )
     }
 }

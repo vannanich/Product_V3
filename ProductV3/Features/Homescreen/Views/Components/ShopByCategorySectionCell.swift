@@ -129,3 +129,5 @@ extension ShopByCategorySectionCell: UICollectionViewDelegateFlowLayout {
         return itemSize
     }
 }
+
+
