@@ -26,9 +26,6 @@ class DealSectionCell: UITableViewCell {
         return label
     }()
 
-
-    // MARK: - Collection View
-
     private let collectionView: UICollectionView = {
 
         let layout = UICollectionViewFlowLayout()

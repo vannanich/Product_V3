@@ -10,7 +10,7 @@ import UIKit
 class FreshVeggiesSectionCell: UITableViewCell {
 
     static let reuseID = "FreshVeggiesSectionCell"
-    private var items: [HomeItem] = []
+    private var items: [FreshVeggies] = []
 
     private let titleLabel: UILabel = {
 
@@ -30,8 +30,6 @@ class FreshVeggiesSectionCell: UITableViewCell {
     private let collectionView: UICollectionView = {
 
         let layout = UICollectionViewFlowLayout()
-
-        // LEFT ↔ RIGHT
         layout.scrollDirection = .horizontal
 
         // Smaller gap between products
@@ -46,8 +44,6 @@ class FreshVeggiesSectionCell: UITableViewCell {
         collectionView.translatesAutoresizingMaskIntoConstraints = false
 
         collectionView.backgroundColor = .clear
-
-        // Can swipe left/right
         collectionView.showsHorizontalScrollIndicator = false
 
         return collectionView
@@ -75,13 +71,10 @@ class FreshVeggiesSectionCell: UITableViewCell {
         )
     }
 
-
     private func setupUI() {
 
         contentView.backgroundColor = .white
-
         contentView.addSubview(titleLabel)
-
         contentView.addSubview(collectionView)
 
         collectionView.register(
@@ -116,7 +109,7 @@ class FreshVeggiesSectionCell: UITableViewCell {
 
             collectionView.topAnchor.constraint(
                 equalTo: titleLabel.bottomAnchor,
-                constant: 12
+                constant: 30
             ),
 
             collectionView.leadingAnchor.constraint(
@@ -139,7 +132,7 @@ class FreshVeggiesSectionCell: UITableViewCell {
             )
         ])
     }
-    func configure(title: String?, items: [HomeItem]) {
+    func configure(title: String?, items: [FreshVeggies]) {
 
         titleLabel.text = title ?? "Fresh Veggies"
         self.items = items
@@ -181,7 +174,7 @@ extension FreshVeggiesSectionCell:
 
         return CGSize(
             width: 170,
-            height: 260
+            height: 220
         )
     }
 }

@@ -123,11 +123,27 @@ class DealCell: UICollectionViewCell {
         ])
     }
 
+    private var imageTask: URLSessionDataTask?
+
     func configure(with item: HomeItem) {
 
         titleLabel.text = item.title
         subtitleLabel.text = item.description
 
+        imageTask?.cancel()
+        imageView.image = nil
+
+        guard let urlString = item.image, let url = URL(string: urlString) else {
+            return
+        }
+
+        imageTask = URLSession.shared.dataTask(with: url) { [weak self] data, _, _ in
+            guard let data = data, let image = UIImage(data: data) else { return }
+            DispatchQueue.main.async {
+                self?.imageView.image = image
+            }
+        }
+        imageTask?.resume()
     }
 }
 

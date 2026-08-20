@@ -8,5 +8,5 @@
 import Foundation
 
 class ProductListResponse: Decodable {
-    var data: [HomeItem]
+    var data: [FreshVeggies]
 }

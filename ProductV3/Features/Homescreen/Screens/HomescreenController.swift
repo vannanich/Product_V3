@@ -5,8 +5,9 @@ class HomescreenController: UIViewController {
     private let homeView = HomescreenView()
     private let homeAPIService = HomeAPIService()
     private var sections: [HomeSectionModel] = []
-    private var freshVeggiesCache: [Int: [HomeItem]] = [:]
+    private var freshVeggiesCache: [Int: [FreshVeggies]] = [:]
     private var shopByCategoryCache: [Int: [HomeItem]] = [:]
+    private var sliderCache: [Int: [HomeItem]] = [:]
 
     override func loadView() {
         view = homeView
@@ -71,6 +72,20 @@ extension HomescreenController: UITableViewDataSource {
                 withIdentifier: SliderSectionCell.reuseID,
                 for: indexPath
             ) as! SliderSectionCell
+
+            let sectionId = section.sectionId
+
+            cell.configure(items: sliderCache[sectionId] ?? [])
+
+            if sliderCache[sectionId] == nil, let hydratePath = section.hydrate {
+                homeAPIService.fetchCategoryItems(path: hydratePath) { [weak self] items in
+                    guard let self = self else { return }
+                    self.sliderCache[sectionId] = items
+                    if let visibleIndexPath = tableView.indexPath(for: cell) {
+                        tableView.reloadRows(at: [visibleIndexPath], with: .none)
+                    }
+                }
+            }
 
             return cell
 

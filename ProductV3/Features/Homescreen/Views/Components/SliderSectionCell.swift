@@ -10,8 +10,8 @@ import UIKit
 class SliderSectionCell: UITableViewCell {
 
     static let reuseID = "SliderSectionCell"
+    private var items: [HomeItem] = []
     private let sliderCollectionView: UICollectionView = {
-
         let layout = UICollectionViewFlowLayout()
 
         layout.scrollDirection = .horizontal
@@ -87,7 +87,11 @@ class SliderSectionCell: UITableViewCell {
             forCellWithReuseIdentifier: SliderItemCell.reuseID
         )
     }
-    
+
+    func configure(items: [HomeItem]) {
+        self.items = items
+        sliderCollectionView.reloadData()
+    }
 }
 extension SliderSectionCell:
     UICollectionViewDataSource,
@@ -97,7 +101,7 @@ extension SliderSectionCell:
         _ collectionView: UICollectionView,
         numberOfItemsInSection section: Int
     ) -> Int {
-        return 5
+        return items.count
     }
 
     func collectionView(
@@ -110,6 +114,8 @@ extension SliderSectionCell:
             for: indexPath
         ) as! SliderItemCell
 
+        cell.configure(with: items[indexPath.item])
+
         return cell
     }
 
@@ -119,8 +125,11 @@ extension SliderSectionCell:
         sizeForItemAt indexPath: IndexPath
     ) -> CGSize {
 
+        let peekAmount: CGFloat = 30
+//        let width = collectionView.bounds.width - peekAmount
+
         return CGSize(
-            width: collectionView.bounds.width,
+            width: 220,
             height: 180
         )
     }

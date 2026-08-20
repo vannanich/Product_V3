@@ -76,7 +76,7 @@ class HomeAPIService{
     }
     func fetchHydratedItems(
         path: String,
-        completion: @escaping ([HomeItem]) -> Void
+        completion: @escaping ([FreshVeggies]) -> Void
     ) {
 
         guard let url = URL(string: HomeAPIConstant.baseURL + path) else {
