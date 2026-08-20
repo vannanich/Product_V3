@@ -10,6 +10,7 @@ import UIKit
 class FreshVeggiesSectionCell: UITableViewCell {
 
     static let reuseID = "FreshVeggiesSectionCell"
+    private var items: [HomeItem] = []
 
     private let titleLabel: UILabel = {
 
@@ -138,11 +139,11 @@ class FreshVeggiesSectionCell: UITableViewCell {
             )
         ])
     }
-
-
-    func configure(title: String?) {
+    func configure(title: String?, items: [HomeItem]) {
 
         titleLabel.text = title ?? "Fresh Veggies"
+        self.items = items
+        collectionView.reloadData()
     }
 }
 extension FreshVeggiesSectionCell: UICollectionViewDataSource {
@@ -151,7 +152,7 @@ extension FreshVeggiesSectionCell: UICollectionViewDataSource {
         _ collectionView: UICollectionView,
         numberOfItemsInSection section: Int
     ) -> Int {
-        return 6
+        return items.count
     }
 
     func collectionView(
@@ -163,6 +164,8 @@ extension FreshVeggiesSectionCell: UICollectionViewDataSource {
             withReuseIdentifier: FreshVeggiesItemCell.reuseID,
             for: indexPath
         ) as! FreshVeggiesItemCell
+
+        cell.configure(with: items[indexPath.item])
 
         return cell
     }
@@ -177,8 +180,8 @@ extension FreshVeggiesSectionCell:
     ) -> CGSize {
 
         return CGSize(
-            width: 200,
-            height: 300
+            width: 170,
+            height: 260
         )
     }
 }

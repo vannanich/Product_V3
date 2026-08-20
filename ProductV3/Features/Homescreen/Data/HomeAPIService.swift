@@ -7,7 +7,7 @@
 
 import Foundation
 
-class HomeAPIService {
+class HomeAPIService{
 
     func fetchHomePage() async throws -> [HomeSectionModel] {
 
@@ -67,11 +67,42 @@ class HomeAPIService {
 
         } catch {
 
-            print("❌ REQUEST ERROR")
+            print(" REQUEST ERROR")
             print("Error:", error)
             print("Description:", error.localizedDescription)
 
             throw error
         }
     }
+    func fetchHydratedItems(
+        path: String,
+        completion: @escaping ([HomeItem]) -> Void
+    ) {
+
+        guard let url = URL(string: HomeAPIConstant.baseURL + path) else {
+            completion([])
+            return
+        }
+
+        URLSession.shared.dataTask(with: url) { data, _, error in
+
+            guard let data = data, error == nil else {
+                DispatchQueue.main.async { completion([]) }
+                return
+            }
+
+            do {
+                let decoded = try JSONDecoder().decode(ProductListResponse.self, from: data)
+                DispatchQueue.main.async {
+                    completion(decoded.data)
+                }
+            } catch {
+                print("Fresh veggies hydrate decode error:", error)
+                DispatchQueue.main.async { completion([]) }
+            }
+
+        }.resume()
+    }
+    
+    
 }

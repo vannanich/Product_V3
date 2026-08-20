@@ -23,6 +23,7 @@ class HomeSectionModel: Decodable {
     var sectionType: String
     var title: String?
     var items: [HomeItem]?
+    var hydrate: String?
 
     enum CodingKeys: String, CodingKey {
 
@@ -30,6 +31,7 @@ class HomeSectionModel: Decodable {
         case sectionType = "section_type"
         case title
         case items
+        case hydrate
     }
 }
 
@@ -39,6 +41,8 @@ class HomeItem: Decodable {
     var title: String?
     var image: String?
     var description: String?
+    var price: Double?
+    var unit: String?
 
     enum CodingKeys: String, CodingKey {
 
@@ -46,5 +50,7 @@ class HomeItem: Decodable {
         case title
         case image
         case description
+        case price
+        case unit
     }
 }

@@ -4,33 +4,22 @@ class HomescreenController: UIViewController {
 
     private let tableView = UITableView()
     private let homeAPIService = HomeAPIService()
-
     private var sections: [HomeSectionModel] = []
-
+    private var freshVeggiesCache: [Int: [HomeItem]] = [:]
 
     override func viewDidLoad() {
-
         super.viewDidLoad()
-
         print("HomeViewController loaded")
-
         view.backgroundColor = .white
-
         setupTableView()
-
         Task {
             await loadHomePage()
         }
     }
-
     private func setupTableView() {
-
         view.addSubview(tableView)
-
         tableView.translatesAutoresizingMaskIntoConstraints = false
-
         tableView.dataSource = self
-
 
         tableView.register(
             SliderSectionCell.self,
@@ -41,36 +30,17 @@ class HomescreenController: UIViewController {
             DealSectionCell.self,
             forCellReuseIdentifier: DealSectionCell.reuseID
         )
-
         tableView.register(
             FreshVeggiesSectionCell.self,
             forCellReuseIdentifier: FreshVeggiesSectionCell.reuseID
         )
-
-
         NSLayoutConstraint.activate([
-
-            tableView.topAnchor.constraint(
-                equalTo: view.safeAreaLayoutGuide.topAnchor
-            ),
-
-            tableView.leadingAnchor.constraint(
-                equalTo: view.leadingAnchor
-            ),
-
-            tableView.trailingAnchor.constraint(
-                equalTo: view.trailingAnchor
-            ),
-
-            tableView.bottomAnchor.constraint(
-                equalTo: view.bottomAnchor
-            )
+            tableView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
     }
-
-
-    // MARK: - Load Home API
-
     private func loadHomePage() async {
 
         print("Starting Home API...")
@@ -97,9 +67,6 @@ class HomescreenController: UIViewController {
     }
 }
 
-
-// MARK: - UITableViewDataSource
-
 extension HomescreenController: UITableViewDataSource {
 
     func tableView(
@@ -117,13 +84,7 @@ extension HomescreenController: UITableViewDataSource {
     ) -> UITableViewCell {
 
         let section = sections[indexPath.row]
-
-
         switch section.sectionType {
-
-
-        // MARK: Slider
-
         case "shared.slider":
 
             let cell = tableView.dequeueReusableCell(
@@ -132,10 +93,6 @@ extension HomescreenController: UITableViewDataSource {
             ) as! SliderSectionCell
 
             return cell
-
-
-        // MARK: Best Deal
-
         case "shared.deal-of-the-week-selections":
 
             let cell = tableView.dequeueReusableCell(
@@ -150,9 +107,6 @@ extension HomescreenController: UITableViewDataSource {
 
             return cell
 
-
-        // MARK: Fresh Veggies
-
         case "shared.product-block":
 
             let cell = tableView.dequeueReusableCell(
@@ -160,14 +114,24 @@ extension HomescreenController: UITableViewDataSource {
                 for: indexPath
             ) as! FreshVeggiesSectionCell
 
+            let sectionId = section.sectionId
+
             cell.configure(
-                title: section.title
+                title: section.title,
+                items: freshVeggiesCache[sectionId] ?? []
             )
 
+            if freshVeggiesCache[sectionId] == nil, let hydratePath = section.hydrate {
+                homeAPIService.fetchHydratedItems(path: hydratePath) { [weak self] items in
+                    guard let self = self else { return }
+                    self.freshVeggiesCache[sectionId] = items
+                    if let visibleIndexPath = tableView.indexPath(for: cell) {
+                        tableView.reloadRows(at: [visibleIndexPath], with: .none)
+                    }
+                }
+            }
+
             return cell
-
-
-        // MARK: Other Sections
 
         default:
 

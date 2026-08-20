@@ -8,17 +8,14 @@ import UIKit
 class DealCell: UICollectionViewCell {
 
     static let reuseID = "DealCell"
-
     private let imageView: UIImageView = {
 
         let imageView = UIImageView()
-
         imageView.translatesAutoresizingMaskIntoConstraints = false
         imageView.contentMode = .scaleAspectFit
         imageView.clipsToBounds = true
         imageView.layer.cornerRadius = 10
         imageView.backgroundColor = .systemGray6
-
         return imageView
     }()
 
@@ -65,7 +62,6 @@ class DealCell: UICollectionViewCell {
     }
 
     private func setupUI() {
-
         contentView.backgroundColor = .white
         contentView.layer.cornerRadius = 12
         contentView.clipsToBounds = true
@@ -75,8 +71,6 @@ class DealCell: UICollectionViewCell {
         contentView.addSubview(subtitleLabel)
 
         NSLayoutConstraint.activate([
-
-            // MARK: Image
 
             imageView.topAnchor.constraint(
                 equalTo: contentView.topAnchor
@@ -93,9 +87,6 @@ class DealCell: UICollectionViewCell {
             imageView.heightAnchor.constraint(
                 equalToConstant: 120
             ),
-
-            // MARK: Title
-
             titleLabel.topAnchor.constraint(
                 equalTo: imageView.bottomAnchor,
                 constant: 8
@@ -110,9 +101,6 @@ class DealCell: UICollectionViewCell {
                 equalTo: contentView.trailingAnchor,
                 constant: -10
             ),
-
-            // MARK: Subtitle
-
             subtitleLabel.topAnchor.constraint(
                 equalTo: titleLabel.bottomAnchor,
                 constant: 4
@@ -142,3 +130,4 @@ class DealCell: UICollectionViewCell {
 
     }
 }
+

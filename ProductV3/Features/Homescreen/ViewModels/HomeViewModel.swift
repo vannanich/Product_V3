@@ -11,7 +11,7 @@ class HomeViewModel {
 
     private let homeAPIService = HomeAPIService()
 
-    private(set) var sections: [HomeSectionModel] = []
+    private(set) var sections: [HomeSectionModel] = [] 
 
     func fetchHomePage() async throws {
 
