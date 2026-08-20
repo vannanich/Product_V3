@@ -84,6 +84,46 @@ class HomeAPIService{
             return
         }
 
+        print("HYDRATE URL:", url.absoluteString)
+
+        URLSession.shared.dataTask(with: url) { data, response, error in
+
+            if let json = String(data: data ?? Data(), encoding: .utf8) {
+                print("HYDRATE RAW RESPONSE:", json)
+            }
+
+            guard let data = data, error == nil else {
+                print("HYDRATE NETWORK ERROR:", error?.localizedDescription ?? "unknown")
+                DispatchQueue.main.async { completion([]) }
+                return
+            }
+
+            do {
+                let decoded = try JSONDecoder().decode(ProductListResponse.self, from: data)
+                print("HYDRATE DECODED COUNT:", decoded.data.count)
+                DispatchQueue.main.async {
+                    completion(decoded.data)
+                }
+            } catch {
+                print("HYDRATE DECODE ERROR:", error)
+                DispatchQueue.main.async { completion([]) }
+            }
+
+        }.resume()
+    }
+    
+    // for categories
+    
+    func fetchCategoryItems(
+        path: String,
+        completion: @escaping ([HomeItem]) -> Void
+    ) {
+
+        guard let url = URL(string: HomeAPIConstant.baseURL + path) else {
+            completion([])
+            return
+        }
+
         URLSession.shared.dataTask(with: url) { data, _, error in
 
             guard let data = data, error == nil else {
@@ -92,12 +132,12 @@ class HomeAPIService{
             }
 
             do {
-                let decoded = try JSONDecoder().decode(ProductListResponse.self, from: data)
+                let decoded = try JSONDecoder().decode(CategorySectionResponse.self, from: data)
                 DispatchQueue.main.async {
-                    completion(decoded.data)
+                    completion(decoded.data.items)
                 }
             } catch {
-                print("Fresh veggies hydrate decode error:", error)
+                print("Shop by category decode error:", error)
                 DispatchQueue.main.async { completion([]) }
             }
 

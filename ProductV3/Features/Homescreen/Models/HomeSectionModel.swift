@@ -24,6 +24,7 @@ class HomeSectionModel: Decodable {
     var title: String?
     var items: [HomeItem]?
     var hydrate: String?
+    var config: HomeSectionConfig?
 
     enum CodingKeys: String, CodingKey {
 
@@ -32,9 +33,21 @@ class HomeSectionModel: Decodable {
         case title
         case items
         case hydrate
+        case config
+    }
+
+    var displayTitle: String? {
+        return config?.styles?.title ?? title
     }
 }
 
+class HomeSectionConfig: Decodable {
+    var styles: HomeSectionStyles?
+}
+
+class HomeSectionStyles: Decodable {
+    var title: String?
+}
 class HomeItem: Decodable {
 
     var id: Int?

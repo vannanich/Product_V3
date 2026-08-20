@@ -6,6 +6,7 @@ class HomescreenController: UIViewController {
     private let homeAPIService = HomeAPIService()
     private var sections: [HomeSectionModel] = []
     private var freshVeggiesCache: [Int: [HomeItem]] = [:]
+    private var shopByCategoryCache: [Int: [HomeItem]] = [:]
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -34,6 +35,11 @@ class HomescreenController: UIViewController {
             FreshVeggiesSectionCell.self,
             forCellReuseIdentifier: FreshVeggiesSectionCell.reuseID
         )
+        tableView.register(
+            ShopByCategorySectionCell.self,
+            forCellReuseIdentifier: ShopByCategorySectionCell.reuseID
+        )
+        
         NSLayoutConstraint.activate([
             tableView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
             tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
@@ -84,6 +90,7 @@ extension HomescreenController: UITableViewDataSource {
     ) -> UITableViewCell {
 
         let section = sections[indexPath.row]
+        print("SECTION TYPE:", section.sectionType, "| hydrate:", section.hydrate ?? "nil")
         switch section.sectionType {
         case "shared.slider":
 
@@ -101,7 +108,7 @@ extension HomescreenController: UITableViewDataSource {
             ) as! DealSectionCell
 
             cell.configure(
-                title: section.title,
+                title: section.displayTitle,
                 items: section.items ?? []
             )
 
@@ -117,7 +124,7 @@ extension HomescreenController: UITableViewDataSource {
             let sectionId = section.sectionId
 
             cell.configure(
-                title: section.title,
+                title: section.displayTitle,
                 items: freshVeggiesCache[sectionId] ?? []
             )
 
@@ -125,6 +132,31 @@ extension HomescreenController: UITableViewDataSource {
                 homeAPIService.fetchHydratedItems(path: hydratePath) { [weak self] items in
                     guard let self = self else { return }
                     self.freshVeggiesCache[sectionId] = items
+                    if let visibleIndexPath = tableView.indexPath(for: cell) {
+                        tableView.reloadRows(at: [visibleIndexPath], with: .none)
+                    }
+                }
+            }
+
+            return cell
+        case "shared.shop-by-category":
+
+            let cell = tableView.dequeueReusableCell(
+                withIdentifier: ShopByCategorySectionCell.reuseID,
+                for: indexPath
+            ) as! ShopByCategorySectionCell
+
+            let sectionId = section.sectionId
+
+            cell.configure(
+                title: section.displayTitle,
+                items: shopByCategoryCache[sectionId] ?? []
+            )
+
+            if shopByCategoryCache[sectionId] == nil, let hydratePath = section.hydrate {
+                homeAPIService.fetchCategoryItems(path: hydratePath) { [weak self] items in
+                    guard let self = self else { return }
+                    self.shopByCategoryCache[sectionId] = items
                     if let visibleIndexPath = tableView.indexPath(for: cell) {
                         tableView.reloadRows(at: [visibleIndexPath], with: .none)
                     }

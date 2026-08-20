@@ -34,8 +34,11 @@ class DealSectionCell: UITableViewCell {
         let layout = UICollectionViewFlowLayout()
 
         layout.scrollDirection = .vertical
-        layout.minimumLineSpacing = 12
-        layout.minimumInteritemSpacing = 12
+        layout.minimumLineSpacing = 6
+        layout.minimumInteritemSpacing = 6
+        // add for fix num of item 
+        layout.sectionInset = .zero
+
 
         let collectionView = UICollectionView(
             frame: .zero,
@@ -52,9 +55,6 @@ class DealSectionCell: UITableViewCell {
 
         return collectionView
     }()
-
-
-    // MARK: - Init
 
     override init(
         style: UITableViewCell.CellStyle,
@@ -199,9 +199,6 @@ extension DealSectionCell: UICollectionViewDataSource {
     }
 }
 
-
-// MARK: - UICollectionViewDelegateFlowLayout
-
 extension DealSectionCell:
     UICollectionViewDelegateFlowLayout {
 
@@ -210,7 +207,6 @@ extension DealSectionCell:
         layout collectionViewLayout: UICollectionViewLayout,
         sizeForItemAt indexPath: IndexPath
     ) -> CGSize {
-
         let spacing: CGFloat = 12
 
         let width = (

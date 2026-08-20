@@ -14,7 +14,6 @@ class FreshVeggiesItemCell: UICollectionViewCell {
     private var imageTask: URLSessionDataTask?
 
     private let imageView: UIImageView = {
-
         let imageView = UIImageView()
 
         imageView.translatesAutoresizingMaskIntoConstraints = false
